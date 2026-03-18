@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tesouraria UFADS — Shekinah IAD</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+<!-- =========================================
+     LOGIN
+     ========================================= -->
+<div id="loginPage">
+  <div class="login-card">
+    <img src="Adobe Express - file.png" alt="Shekinah IAD" class="logo">
+    <h1>Tesouraria UFADS</h1>
+    <p class="sub">Departamento de Mulheres — Shekinah IAD</p>
+
+    <div class="form-group">
+      <label>Usuário</label>
+      <input type="text" id="loginUser" placeholder="Digite seu usuário" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="loginPass" placeholder="Digite sua senha" autocomplete="current-password">
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()">
+      <i class="fas fa-sign-in-alt"></i> Entrar
+    </button>
+    <div class="login-err" id="loginErr">
+      <i class="fas fa-exclamation-triangle"></i> Usuário ou senha incorretos.
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     APP
+     ========================================= -->
+<div id="appPage" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <img src="Adobe Express - file.png" alt="Logo">
+      <span>Tesouraria UFADS</span>
+    </div>
+
+    <nav>
+      <div class="nav-section">Principal</div>
+      <a class="nav-item active" onclick="showPage('dashboard', this)">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+      </a>
+
+      <div class="nav-section">Gestão</div>
+      <a class="nav-item" onclick="showPage('congregacoes', this)">
+        <i class="fas fa-church"></i> Congregações
+      </a>
+      <a class="nav-item" onclick="showPage('mulheres', this)">
+        <i class="fas fa-users"></i> Mulheres
+      </a>
+
+      <div class="nav-section">Financeiro</div>
+      <a class="nav-item" onclick="showPage('caixa', this)">
+        <i class="fas fa-cash-register"></i> Controle de Caixa
+      </a>
+      <a class="nav-item" onclick="showPage('uniformeFest', this)">
+        <i class="fas fa-tshirt"></i> Uniforme Festividade
+      </a>
+      <a class="nav-item" onclick="showPage('uniformePand', this)">
+        <i class="fas fa-drum"></i> Uniforme Pandeiro
+      </a>
+      <a class="nav-item" onclick="showPage('vendas', this)">
+        <i class="fas fa-store"></i> Vendas
+      </a>
+
+      <div class="nav-section">Análise</div>
+      <a class="nav-item" onclick="showPage('relatorios', this)">
+        <i class="fas fa-chart-bar"></i> Relatórios
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong><i class="fas fa-user-shield"></i> Admin Rayssa</strong>
+      <div style="font-size:.75rem;color:var(--gray);margin-top:2px;">Administradora</div>
+      <button class="btn-logout" onclick="doLogout()">
+        <i class="fas fa-sign-out-alt"></i> Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button onclick="toggleSidebar()"
+          style="background:none;border:none;color:var(--gray);cursor:pointer;font-size:1.1rem;">
+          <i class="fas fa-bars"></i>
+        </button>
+        <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      </div>
+      <span class="topbar-badge">
+        <i class="fas fa-circle" style="color:#2ecc71;font-size:.5rem;"></i> Sistema ativo
+      </span>
+    </div>
+
+    <!-- =================== DASHBOARD =================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Resumo financeiro da tesouraria</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-pie"></i> Entradas por Forma</h3>
+          <canvas id="chartPie" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-bar"></i> Movimentações Recentes</h3>
+          <canvas id="chartBar" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== CONGREGAÇÕES =================== -->
+    <div class="page" id="page-congregacoes">
+      <div class="page-header">
+        <div><h1>Congregações</h1><p>Gerencie as congregações</p></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-plus-circle"></i> Nova Congregação</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Nome da Congregação *</label>
+            <input type="text" id="congNome" placeholder="Ex: Café Sem Troco">
+          </div>
+          <div class="field">
+            <label>Cidade</label>
+            <input type="text" id="congCidade" placeholder="Cidade">
+          </div>
+          <div class="field">
+            <label>Responsável</label>
+            <input type="text" id="congResp" placeholder="Nome do responsável">
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-save" onclick="saveCong()">
+            <i class="fas fa-save"></i> Salvar
+          </button>
+        </div>
+        <div class="alert alert-success" id="congAlert">Congregação salva com sucesso!</div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Congregações Cadastradas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Nome</th><th>Cidade</th>
+                <th>Responsável</th><th>Mulheres</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="congTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== MULHERES =================== -->
+    <div class="page" id="page-mulheres">
+      <div class="page-header">
+        <div><h1>Mulheres</h1><p>Cadastro de membros</p></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-user-plus"></i> Cadastrar Mulher</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Nome *</label>
+            <input type="text" id="mulNome" placeholder="Nome completo">
+          </div>
+          <div class="field">
+            <label>Congregação *</label>
+            <select id="mulCong"><option value="">Selecione</option></select>
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <input type="text" id="mulTel" placeholder="(XX) XXXXX-XXXX">
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-save" onclick="saveMul()">
+            <i class="fas fa-save"></i> Salvar
+          </button>
+        </div>
+        <div class="alert alert-success" id="mulAlert">Mulher cadastrada com sucesso!</div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Mulheres Cadastradas</h2>
+        <div class="filters-row">
+          <div class="field">
+            <label>Filtrar por Congregação</label>
+            <select id="mulFilter" onchange="renderMul()"><option value="">Todas</option></select>
+          </div>
+          <div class="field">
+            <label>Pesquisar</label>
+            <input type="text" id="mulSearch" placeholder="Buscar nome..." oninput="renderMul()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Nome</th><th>Congregação</th><th>Telefone</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="mulTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== CAIXA =================== -->
+    <div class="page" id="page-caixa">
+      <div class="page-header">
+        <div><h1>Controle de Caixa</h1><p>Registro de entradas e saídas</p></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-plus-circle"></i> Nova Movimentação</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Tipo *</label>
+            <select id="cxTipo" onchange="toggleJust()">
+              <option value="entrada">Entrada</option>
+              <option value="saida">Saída</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Data *</label>
+            <input type="date" id="cxData">
+          </div>
+          <div class="field">
+            <label>Categoria *</label>
+            <select id="cxCat"></select>
+          </div>
+          <div class="field">
+            <label>Valor (R$) *</label>
+            <input type="number" id="cxValor" step="0.01" placeholder="0,00">
+          </div>
+          <div class="field">
+            <label>Forma de Pagamento</label>
+            <select id="cxForma" onchange="toggleMisto()">
+              <option value="pix">PIX</option>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="misto">Misto</option>
+            </select>
+          </div>
+          <div class="field" id="cxPixField" style="display:none;">
+            <label>Valor PIX (R$)</label>
+            <input type="number" id="cxPix" step="0.01" placeholder="0,00">
+          </div>
+          <div class="field" id="cxDinField" style="display:none;">
+            <label>Valor Dinheiro (R$)</label>
+            <input type="number" id="cxDin" step="0.01" placeholder="0,00">
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Descrição *</label>
+            <input type="text" id="cxDesc" placeholder="Descreva a movimentação">
+          </div>
+          <div class="field" style="grid-column:1/-1;" id="cxJustField">
+            <label>
+              Justificativa *
+              <span style="color:var(--danger)">(Obrigatório para saídas)</span>
+            </label>
+            <textarea id="cxJust" placeholder="Descreva detalhadamente a justificativa da saída..."></textarea>
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Observação</label>
+            <textarea id="cxObs" placeholder="Informação adicional..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-save" onclick="saveCx()">
+            <i class="fas fa-save"></i> Registrar
+          </button>
+          <button class="btn btn-cancel" onclick="clearCx()">
+            <i class="fas fa-times"></i> Limpar
+          </button>
+        </div>
+        <div class="alert alert-success" id="cxAlert">Movimentação registrada com sucesso!</div>
+        <div class="alert alert-error"   id="cxErr"></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Movimentações</h2>
+        <div class="filters-row">
+          <div class="field">
+            <label>Tipo</label>
+            <select id="cxFilterTipo" onchange="renderCx()">
+              <option value="">Todos</option>
+              <option value="entrada">Entrada</option>
+              <option value="saida">Saída</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>De</label>
+            <input type="date" id="cxFilterDe" onchange="renderCx()">
+          </div>
+          <div class="field">
+            <label>Até</label>
+            <input type="date" id="cxFilterAte" onchange="renderCx()">
+          </div>
+        </div>
+        <div class="total-row" id="cxTotals"></div>
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th><th>Tipo</th><th>Categoria</th>
+                <th>Descrição</th><th>Forma</th><th>Valor</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="cxTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== UNIFORME FESTIVIDADE =================== -->
+    <div class="page" id="page-uniformeFest">
+      <div class="page-header">
+        <div><h1>Uniforme Festividade</h1><p>Controle de pagamentos</p></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-plus-circle"></i> Registrar Pagamento</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Congregação *</label>
+            <select id="ufCong"><option value="">Selecione</option></select>
+          </div>
+          <div class="field">
+            <label>Nome da Mulher *</label>
+            <input type="text" id="ufNome" placeholder="Nome">
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <input type="text" id="ufTel" placeholder="(XX) XXXXX-XXXX">
+          </div>
+          <div class="field">
+            <label>Nome do Uniforme</label>
+            <input type="text" id="ufUniNome" value="Uniforme Festividade">
+          </div>
+          <div class="field">
+            <label>Valor Total (R$) *</label>
+            <input type="number" id="ufTotal" step="0.01" placeholder="100,00" oninput="calcUF()">
+          </div>
+          <div class="field">
+            <label>Valor PIX (R$)</label>
+            <input type="number" id="ufPix" step="0.01" placeholder="0,00" oninput="calcUF()">
+          </div>
+          <div class="field">
+            <label>Valor Dinheiro (R$)</label>
+            <input type="number" id="ufDin" step="0.01" placeholder="0,00" oninput="calcUF()">
+          </div>
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="ufData">
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Observação</label>
+            <textarea id="ufObs" placeholder="Observação..."></textarea>
+          </div>
+        </div>
+        <div class="total-row" id="ufCalc"></div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-save" onclick="saveUF()">
+            <i class="fas fa-save"></i> Registrar
+          </button>
+          <button class="btn btn-cancel" onclick="clearUF()">
+            <i class="fas fa-times"></i> Limpar
+          </button>
+        </div>
+        <div class="alert alert-error"   id="ufErr"></div>
+        <div class="alert alert-success" id="ufAlert">Registrado com sucesso!</div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Registros</h2>
+        <div class="filters-row">
+          <div class="field">
+            <label>Congregação</label>
+            <select id="ufFilter" onchange="renderUF()"><option value="">Todas</option></select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="ufStatusFilter" onchange="renderUF()">
+              <option value="">Todos</option>
+              <option value="pago">Pago</option>
+              <option value="parcial">Parcial</option>
+              <option value="pendente">Pendente</option>
+            </select>
+          </div>
+        </div>
+        <div class="total-row" id="ufTotals" style="margin-bottom:16px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th><th>Congregação</th><th>Total</th>
+                <th>PIX</th><th>Dinheiro</th><th>Pago</th>
+                <th>Pendente</th><th>Status</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="ufTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== UNIFORME PANDEIRO =================== -->
+    <div class="page" id="page-uniformePand">
+      <div class="page-header">
+        <div><h1>Uniforme Pandeiro</h1><p>Controle de pagamentos</p></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-plus-circle"></i> Registrar Pagamento</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Congregação *</label>
+            <select id="upCong"><option value="">Selecione</option></select>
+          </div>
+          <div class="field">
+            <label>Nome da Mulher *</label>
+            <input type="text" id="upNome" placeholder="Nome">
+          </div>
+          <div class="field">
+            <label>Valor Total (R$) *</label>
+            <input type="number" id="upTotal" step="0.01" placeholder="80,00" oninput="calcUP()">
+          </div>
+          <div class="field">
+            <label>Valor PIX (R$)</label>
+            <input type="number" id="upPix" step="0.01" placeholder="0,00" oninput="calcUP()">
+          </div>
+          <div class="field">
+            <label>Valor Dinheiro (R$)</label>
+            <input type="number" id="upDin" step="0.01" placeholder="0,00" oninput="calcUP()">
+          </div>
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="upData">
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Observação</label>
+            <textarea id="upObs" placeholder="Observação..."></textarea>
+          </div>
+        </div>
+        <div class="total-row" id="upCalc"></div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-save" onclick="saveUP()">
+            <i class="fas fa-save"></i> Registrar
+          </button>
+          <button class="btn btn-cancel" onclick="clearUP()">
+            <i class="fas fa-times"></i> Limpar
+          </button>
+        </div>
+        <div class="alert alert-error"   id="upErr"></div>
+        <div class="alert alert-success" id="upAlert">Registrado com sucesso!</div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Registros</h2>
+        <div class="filters-row">
+          <div class="field">
+            <label>Congregação</label>
+            <select id="upFilter" onchange="renderUP()"><option value="">Todas</option></select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="upStatusFilter" onchange="renderUP()">
+              <option value="">Todos</option>
+              <option value="pago">Pago</option>
+              <option value="parcial">Parcial</option>
+              <option value="pendente">Pendente</option>
+            </select>
+          </div>
+        </div>
+        <div class="total-row" id="upTotals" style="margin-bottom:16px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th><th>Congregação</th><th>Total</th>
+                <th>PIX</th><th>Dinheiro</th><th>Pago</th>
+                <th>Pendente</th><th>Status</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="upTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== VENDAS =================== -->
+    <div class="page" id="page-vendas">
+      <div class="page-header">
+        <div><h1>Vendas e Arrecadações</h1><p>Controle de produtos vendidos</p></div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-plus-circle"></i> Registrar Venda</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Data *</label>
+            <input type="date" id="vdData">
+          </div>
+          <div class="field">
+            <label>Produto *</label>
+            <select id="vdProd">
+              <option value="Pamonha">Pamonha</option>
+              <option value="Pão">Pão</option>
+              <option value="Bolo">Bolo</option>
+              <option value="Refrigerante">Refrigerante</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Produto (se Outro)</label>
+            <input type="text" id="vdProdOut" placeholder="Nome do produto">
+          </div>
+          <div class="field">
+            <label>Quantidade *</label>
+            <input type="number" id="vdQtd" step="1" placeholder="0" oninput="calcVd()">
+          </div>
+          <div class="field">
+            <label>Valor Unitário (R$) *</label>
+            <input type="number" id="vdUnit" step="0.01" placeholder="0,00" oninput="calcVd()">
+          </div>
+          <div class="field">
+            <label>Forma de Recebimento</label>
+            <select id="vdForma">
+              <option value="dinheiro">Dinheiro</option>
+              <option value="pix">PIX</option>
+              <option value="misto">Misto</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Observação</label>
+            <textarea id="vdObs" placeholder="Observação..."></textarea>
+          </div>
+        </div>
+        <div class="total-row" id="vdCalc"></div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-save" onclick="saveVd()">
+            <i class="fas fa-save"></i> Registrar
+          </button>
+          <button class="btn btn-cancel" onclick="clearVd()">
+            <i class="fas fa-times"></i> Limpar
+          </button>
+        </div>
+        <div class="alert alert-error"   id="vdErr"></div>
+        <div class="alert alert-success" id="vdAlert">Venda registrada com sucesso!</div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Vendas Registradas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th><th>Produto</th><th>Qtd</th>
+                <th>Unit.</th><th>Total</th><th>Forma</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="vdTable"></tbody>
+          </table>
+        </div>
+        <div class="total-row" id="vdTotals" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- =================== RELATÓRIOS =================== -->
+    <div class="page" id="page-relatorios">
+      <div class="page-header">
+        <div><h1>Relatórios</h1><p>Análise financeira completa</p></div>
+        <button class="btn btn-gold" onclick="printReport()">
+          <i class="fas fa-print"></i> Imprimir
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div class="field"><label>De</label><input type="date" id="rpDe"></div>
+        <div class="field"><label>Até</label><input type="date" id="rpAte"></div>
+        <div class="field">
+          <label>Congregação</label>
+          <select id="rpCong"><option value="">Todas</option></select>
+        </div>
+        <div class="field" style="align-self:flex-end;">
+          <button class="btn btn-save" onclick="renderReport()">
+            <i class="fas fa-search"></i> Gerar Relatório
+          </button>
+        </div>
+      </div>
+
+      <div id="reportContent"></div>
+    </div>
+
+  </main>
+</div><!-- /appPage -->
+
+<!-- =========================================
+     SCRIPTS
+     ========================================= -->
+<script src="js/utils.js"></script>
+<script src="js/login.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/congregacoes.js"></script>
+<script src="js/mulheres.js"></script>
+<script src="js/caixa.js"></script>
+<script src="js/uniforme-festividade.js"></script>
+<script src="js/uniforme-pandeiro.js"></script>
+<script src="js/vendas.js"></script>
+<script src="js/relatorios.js"></script>
+
+<script>
+/* =============================================
+   app.js inline — orquestração principal
+   ============================================= */
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+
+  const titles = {
+    dashboard:    'Dashboard',
+    congregacoes: 'Congregações',
+    mulheres:     'Mulheres',
+    caixa:        'Controle de Caixa',
+    uniformeFest: 'Uniforme Festividade',
+    uniformePand: 'Uniforme Pandeiro',
+    vendas:       'Vendas e Arrecadações',
+    relatorios:   'Relatórios'
+  };
+  document.getElementById('topbarTitle').textContent = titles[id] || id;
+
+  if (id === 'dashboard')    renderDashboard();
+  if (id === 'mulheres')     { populateCongSelects(['mulCong'], ['mulFilter']); renderMul(); }
+  if (id === 'uniformeFest') { populateCongSelects(['ufCong'], ['ufFilter', 'rpCong']); renderUF(); }
+  if (id === 'uniformePand') { populateCongSelects(['upCong'], ['upFilter']); renderUP(); }
+  if (id === 'caixa')        updateCatOptions();
+  if (id === 'relatorios')   { populateCongSelects([], ['rpCong']); renderReport(); }
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function initApp() {
+  loadDB();
+  setDefaultDates(['cxData', 'ufData', 'upData', 'vdData']);
+  populateCongSelects(
+    ['mulCong', 'ufCong', 'upCong'],
+    ['mulFilter', 'ufFilter', 'upFilter', 'rpCong']
+  );
+  updateCatOptions();
+  renderDashboard();
+  renderCong();
+  renderMul();
+  renderCx();
+  renderUF();
+  renderUP();
+  renderVd();
+}
+
+window.onload = () => {
+  document.getElementById('loginPage').style.display = 'flex';
+};
+</script>
+
+</body>
+</html>
